@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: integration_demo
+      POSTGRES_PASSWORD: integration_demo
+      POSTGRES_DB: integration_demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U integration_demo -d integration_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_URL: postgres://integration_demo:integration_demo@postgres:5432/integration_demo
+      APP_BASE_URL: https://app.example.com
+      EXAMPLE_CRM_API_BASE_URL: https://api.example-crm.com
+      EXAMPLE_CRM_AUTHORIZE_URL: https://auth.example-crm.com/oauth/authorize
+      EXAMPLE_CRM_TOKEN_URL: https://auth.example-crm.com/oauth/token
+      EXAMPLE_CRM_CLIENT_ID: replace-with-example-client-id
+      EXAMPLE_CRM_OAUTH_SECRET: replace-with-example-oauth-secret
+      EXAMPLE_CRM_REDIRECT_URI: https://app.example.com/api/integrations/example-crm/callback
+      EXAMPLE_CRM_WEBHOOK_SECRET: example-webhook-secret
+      TOKEN_ENCRYPTION_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    ports:
+      - "3000:3000"
+    command: sh -c "npm run migrate && npm run start"
+
+volumes:
+  postgres_data:
