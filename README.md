@@ -4,6 +4,25 @@ A reference implementation for building secure multi-tenant SaaS integrations wi
 
 This repository is intentionally compact. It demonstrates integration engineering patterns that matter in customer-facing SaaS work without hiding them behind a large framework or product-specific domain model.
 
+## Happy Path Walkthrough
+
+```text
+Connect CRM
+  -> OAuth callback
+  -> encrypted token storage
+  -> authenticated API call
+  -> signed webhook
+  -> idempotent processing
+```
+
+An organization starts the ExampleCRM connection flow, the callback validates tenant-bound OAuth state, tokens are encrypted before storage, API calls use refreshed credentials, and signed webhooks are persisted once before retry-safe processing.
+
+## Why This Matters In Real SaaS Systems
+
+- OAuth tokens are long-lived credentials and must be treated as secrets.
+- Webhooks are at-least-once delivery and must be idempotent.
+- Tenant context must be carried through every integration boundary.
+
 ## What This Demonstrates
 
 - OAuth 2.0 authorization code flow with tenant-bound state.
